@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PC Control</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #0f0f13);
+      --text: var(--tg-theme-text-color, #ffffff);
+      --hint: var(--tg-theme-hint-color, #8b8b9e);
+      --button: var(--tg-theme-button-color, #2aabee);
+      --button-text: var(--tg-theme-button-text-color, #ffffff);
+      --secondary: var(--tg-theme-secondary-bg-color, #1c1c22);
+      --accent: #2aabee;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+      margin-top: 12px;
+    }
+
+    .header .logo {
+      font-size: 48px;
+      margin-bottom: 8px;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .header p {
+      color: var(--hint);
+      font-size: 14px;
+      margin-top: 6px;
+    }
+
+    .grid {
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--secondary);
+      border: none;
+      border-radius: 16px;
+      padding: 18px 20px;
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+      text-align: left;
+      width: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+      opacity: 0.85;
+    }
+
+    .btn .icon {
+      font-size: 28px;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(42, 171, 238, 0.15);
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+
+    .btn .label {
+      flex: 1;
+    }
+
+    .btn .sub {
+      display: block;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--hint);
+      margin-top: 2px;
+    }
+
+    .btn.primary {
+      background: var(--button);
+      color: var(--button-text);
+    }
+
+    .btn.primary .icon {
+      background: rgba(255,255,255,0.2);
+    }
+
+    .btn.primary .sub {
+      color: rgba(255,255,255,0.75);
+    }
+
+    .status {
+      margin-top: 28px;
+      font-size: 13px;
+      color: var(--hint);
+      text-align: center;
+      min-height: 20px;
+    }
+
+    .footer {
+      margin-top: auto;
+      padding-top: 40px;
+      font-size: 12px;
+      color: var(--hint);
+      opacity: 0.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">🖥️</div>
+    <h1>PC Control</h1>
+    <p>Управление компьютером</p>
+  </div>
+
+  <div class="grid">
+    <button class="btn primary" onclick="send('screenshot')">
+      <div class="icon">📸</div>
+      <div class="label">
+        ScreenShot
+        <span class="sub">Скриншот рабочего стола</span>
+      </div>
+    </button>
+
+    <button class="btn" onclick="send('folders')">
+      <div class="icon">📁</div>
+      <div class="label">
+        Folders
+        <span class="sub">Проводник и скачивание файлов</span>
+      </div>
+    </button>
+
+    <button class="btn" onclick="send('home')">
+      <div class="icon">🏠</div>
+      <div class="label">
+        Главное меню
+        <span class="sub">Вернуться к обычному меню бота</span>
+      </div>
+    </button>
+  </div>
+
+  <div class="status" id="status"></div>
+  <div class="footer">Mini App • PC Control</div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    tg.setHeaderColor("secondary_bg_color");
+    tg.setBackgroundColor("bg_color");
+
+    // Подстраиваемся под тему Telegram
+    document.documentElement.style.setProperty("--bg", tg.themeParams.bg_color || "#0f0f13");
+    document.documentElement.style.setProperty("--text", tg.themeParams.text_color || "#ffffff");
+    document.documentElement.style.setProperty("--hint", tg.themeParams.hint_color || "#8b8b9e");
+    document.documentElement.style.setProperty("--button", tg.themeParams.button_color || "#2aabee");
+    document.documentElement.style.setProperty("--button-text", tg.themeParams.button_text_color || "#ffffff");
+    document.documentElement.style.setProperty("--secondary", tg.themeParams.secondary_bg_color || "#1c1c22");
+
+    function send(action) {
+      const status = document.getElementById("status");
+      status.textContent = "Отправляю команду…";
+
+      try {
+        tg.HapticFeedback.impactOccurred("medium");
+      } catch (e) {}
+
+      // Отправляем данные боту
+      tg.sendData(action);
+
+      // Можно закрыть Mini App после отправки
+      setTimeout(() => {
+        status.textContent = "Готово";
+        // tg.close();  // раскомментируй, если хочешь авто-закрытие
+      }, 300);
+    }
+  </script>
+</body>
+</html>
